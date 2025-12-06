@@ -3,7 +3,32 @@ class User {
   age: number = 30;
 }
 
+function allowFunc(f: (value: number) => boolean) {
+  return (
+    target: Object,
+    propertyKey: string | symbol 
+  ) => {
+    let value: number;
+    
+    const setter = function(this: any, newValue: number) {
+      if (f(newValue)) {
+        value = newValue;
+      } 
+    }
 
+    const getter = function(this: any) {
+      return value;
+    }
+
+    Object.defineProperty(target, propertyKey, {
+      get: getter,
+      set: setter,
+      enumerable: true,
+      configurable: true
+
+    });
+  }
+}
 
 
 const person = new User();
