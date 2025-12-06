@@ -3,31 +3,34 @@ class User {
   age: number = 30;
 }
 
-function allowFunc(f: (value: number) => boolean) {
+function allowFunc(f: (a: number) => boolean) {
   return (
     target: Object,
     propertyKey: string | symbol 
   ) => {
-    let value: number;
+    const privateKey = `_${String(propertyKey)}`;
+    
+    const initialValue = (target as any)[propertyKey];
     
     const setter = function(this: any, newValue: number) {
       if (f(newValue)) {
-        value = newValue;
+        this[privateKey] = newValue;
       } 
-    }
+    };
 
     const getter = function(this: any) {
-      return value;
+      return (this[privateKey] !== undefined) ? this[privateKey] : initialValue;
+    };
+
+    if (delete (target as any)[propertyKey]) {
+      Object.defineProperty(target, propertyKey, {
+        get: getter,
+        set: setter,
+        enumerable: true,
+        configurable: true
+      });
     }
-
-    Object.defineProperty(target, propertyKey, {
-      get: getter,
-      set: setter,
-      enumerable: true,
-      configurable: true
-
-    });
-  }
+  };
 }
 
 
